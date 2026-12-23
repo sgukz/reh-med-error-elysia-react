@@ -327,3 +327,25 @@ export function updateRCA(token, dataObject) {
     headers: authHeader(token),
   });
 }
+
+// Dashboard: ข้อมูลแนวโน้มรายปีงบประมาณ (Ribbon + KPI OPD/IPD)
+export function getDashboardYearlyTrends(token, { years = 7, severityGroup = 'ALL' } = {}) {
+  const params = new URLSearchParams();
+  params.append('years', String(years));
+  params.append('severityGroup', String(severityGroup));
+  return axios({
+    method: API_METHOD.GET,
+    url: `${API_ROUTE.DASHBOARD_YEARLY_TRENDS}?${params.toString()}`,
+    headers: authHeader(token),
+  });
+}
+
+// Dashboard: บันทึกเกณฑ์เป้าหมาย KPI (Admin rule=9 เท่านั้น)
+export function updateDashboardKpiTargets(token, rows) {
+  return axios({
+    method: API_METHOD.PUT,
+    url: API_ROUTE.DASHBOARD_KPI_TARGETS,
+    headers: authHeader(token),
+    data: { rows },
+  });
+}

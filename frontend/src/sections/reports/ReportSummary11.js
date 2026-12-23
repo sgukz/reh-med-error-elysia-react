@@ -30,6 +30,7 @@ import { AdapterDateFnsTH, renderWeekendHighlightDay } from '../../utils/Adapter
 
 import Iconify from '../../components/iconify';
 import Scrollbar from '../../components/scrollbar';
+import ReportSummary11Charts from './ReportSummary11Charts';
 import { getReportSummary11, getMedErrorDeptBySection } from '../../libs/MedError';
 import { verifyToken } from '../../libs/Auth';
 import { formatDateEN, formatDateRange } from '../../utils/formatTime';
@@ -580,6 +581,8 @@ export default function ReportSummary11() {
           )}
         />
       </Stack>
+
+      <ReportSummary11Charts rows={rows} totalsRow={totalsRow} isLoading={isLoading} />
 
       <Paper elevation={0} sx={{ p: 0, border: '1px solid', borderColor: 'divider', borderRadius: 2, overflow: 'hidden' }}>
         <Box sx={{ p: 2.5, backgroundColor: '#f8fafc', borderBottom: '1px solid', borderColor: 'divider' }}>

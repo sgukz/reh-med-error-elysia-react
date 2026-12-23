@@ -1,6 +1,6 @@
 services:
   rehAPIMedError:
-    image: sgukz/api-med-error-prod:1.11.7
+    image: sgukz/api-med-error-prod:1.12.0
     restart: unless-stopped
     build:
       context: .

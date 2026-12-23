@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.12.0] - 2026-12-23
+
+### Added — Dashboard Yearly Trends & OPD/IPD KPI Performance Targets
+- เพิ่ม SQL migration `backend/migrations/2026-12-23_create_med_error_kpi_target.sql` (idempotent `CREATE TABLE IF NOT EXISTS` + `INSERT IGNORE` seed) สำหรับเก็บเกณฑ์เป้าหมาย KPI (`target_rate`) และหมายเหตุ (`note`) แยกกลุ่ม `OPD` และ `IPD` ครบทั้ง 6 ประเภท
+- เพิ่ม endpoint `GET /dashboard/yearly-trends` รองรับพารามิเตอร์ `years` (2–10 ปีงบประมาณ, default 7) และ `severityGroup` (`ALL`, `B_TO_I`, `C_TO_I`, `E_TO_I`) — คืนข้อมูลรายปีงบประมาณสำหรับกราฟ Ribbon 6 ประเภท, อัตราความคลาดเคลื่อนต่อ 1,000 ใบสั่งยา (OPD) / ต่อ 1,000 วันนอน (IPD) โดยอ้างอิงตัวหารจาก `med_error_stat_volume` และ `med_error_dep_group_id` mapping เดียวกับ Summary 10
+- เพิ่ม endpoint `PUT /dashboard/kpi-targets` สำหรับผู้ดูแลระบบ (`rule === 9`) บันทึก/อัปเดตเกณฑ์เป้าหมายและหมายเหตุ KPI แยก OPD/IPD แบบ idempotent พร้อม fallback ค่าเริ่มต้นกรณีที่ยังไม่ได้รัน migration
+
+### Security
+- OWASP A01:2021 (Broken Access Control) — ตรวจ Origin/Referer allowlist, `client-id` allowlist และ JWT verify ทุก endpoint ใหม่ และตรวจสิทธิ์ Admin (`rule === 9` จาก `med_error_access`) ใน `PUT /dashboard/kpi-targets` (คืน 403 หากไม่มีสิทธิ์)
+- OWASP A03:2021 (Injection) — ใช้ Knex query builder และ parameterized bindings (`?`) ทุก query พร้อม allowlist `severityGroup` และ `ward_group`
+- OWASP A08:2021 (Data Integrity) — ตรวจสอบชนิดและช่วงข้อมูลของ `target_rate` (`0.01–1000`), `error_type` (`1–6`), `note` (`<= 255` ตัวอักษร) และจำนวนแถวสูงสุด 12 รายการก่อนลงฐานข้อมูล
+- OWASP A09:2021 (Logging) — ใช้ tag-only error logging (`[Dashboard] /yearly-trends error`, `[Dashboard] /kpi-targets PUT error`) และส่ง generic status message กลับ client
+
 ## [1.11.7] - 2026-10-01
 
 ### Added — Department Group Multi-Select Support

@@ -17,7 +17,7 @@ API สำหรับระบบรายงานความคลาดเ�
 - **Med Error Management:** API สำหรับจัดการรายงานความคลาดเคลื่อนทางยา
 - **Master Data:** ประเภท Error พร้อม **Impact + Likelihood Score (1-5 ต่อตัว)** สำหรับคำนวณ Level = Impact + Likelihood
 - **Likelihood Criteria (v1.11.0):** เกณฑ์ความถี่ → คะแนน Likelihood แยก **6 ตารางตามประเภท Error** (`error_type` 1-6) ใน `med_error_likelihood_criteria`; `GET/PUT /med-error/likelihood` (PUT จำกัด rule=9), Summary 9 คำนวณคะแนนต่อประเภทอัตโนมัติจากความถี่ในช่วงเวลา
-- **Dashboard (v1.11.5):** ข้อมูลสรุปสำหรับหน้า Dashboard รองรับ Error Type 6 (Transcribing Error) ครบทุกมิติ และคำนวณปีงบประมาณไทยถูกต้องตามเกณฑ์
+- **Dashboard (v1.11.5, v1.12.0):** ข้อมูลสรุปสำหรับหน้า Dashboard รองรับ Error Type 6 (Transcribing Error) ครบทุกมิติ, คำนวณปีงบประมาณไทย, และเพิ่ม `GET /dashboard/yearly-trends` (แนวโน้มรายปี Ribbon 6 ประเภท + อัตรา KPI แยก OPD/IPD) กับ `PUT /dashboard/kpi-targets` (ตั้งค่าเกณฑ์เป้าหมาย KPI สำหรับ Admin rule=9)
 - **Reports (v1.11.5):** ระบบรายงานผล (summary 1–10 + drug pair) — รองรับการกรองตามกลุ่มหน่วยงาน (`dep_group_id`), Summary 6 = สรุปอุบัติการณ์ที่ได้ RCA แล้ว (มี analytics summary card), Summary 9 = รายละเอียด Error subtype + เปรียบเทียบ 2 ช่วงเวลา + Δ%, Summary 10 = สถิติใบสั่งยา/วันนอน (อัตรา/1,000)
 - **MOPH Alert:** แจ้งเตือนเหตุการณ์ระดับรุนแรง (ระดับ D–I) ผ่าน MOPH Notify
 

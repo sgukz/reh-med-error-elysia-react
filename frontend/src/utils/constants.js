@@ -23,6 +23,8 @@ export const API_ROUTE = {
   ANALYSIS_DELETE: `${API_BASE}/med-error/delete-analysis`,
   PATIENT_INFO: `${API_BASE}/med-error/get-patient-info`,
   DASHBOARD_MEDERROR: `${API_BASE}/med-error/dashboard/mederror`,
+  DASHBOARD_YEARLY_TRENDS: `${API_BASE}/med-error/dashboard/yearly-trends`,
+  DASHBOARD_KPI_TARGETS: `${API_BASE}/med-error/dashboard/kpi-targets`,
   REPORT_MEDERROR: `${API_BASE}/med-error/reports`,
   LIKELIHOOD: `${API_BASE}/med-error/likelihood`,
 };

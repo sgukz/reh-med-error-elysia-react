@@ -35,6 +35,7 @@ import { AdapterDateFnsTH, renderWeekendHighlightDay } from '../../utils/Adapter
 
 import Iconify from '../../components/iconify';
 import Scrollbar from '../../components/scrollbar';
+import ReportSummary9Charts from './ReportSummary9Charts';
 import { getReportSummary9, getMedErrorDeptBySection } from '../../libs/MedError';
 import { verifyToken } from '../../libs/Auth';
 import { formatDateEN , formatDateRange} from '../../utils/formatTime';
@@ -402,6 +403,7 @@ const ReportSummary9 = () => {
   const [isCompareResult, setIsCompareResult] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [highlightedRisk, setHighlightedRisk] = useState(null);
+  const [selectedMatrixCell, setSelectedMatrixCell] = useState(null);
   const matrixRef = useRef(null);
 
   const handleLevelClick = useCallback((impact, likelihood) => {
@@ -565,6 +567,14 @@ const ReportSummary9 = () => {
       };
     });
   }, [rows, isCompareResult]);
+
+  // กรองแถวในตารางเมื่อผู้ใช้คลิกช่องใน Risk Matrix 5×5 ด้านบน
+  const displayedRows = useMemo(() => {
+    if (!selectedMatrixCell) return enrichedRows;
+    return enrichedRows.filter(
+      (r) => r.impact === selectedMatrixCell.impact && r.likelihood === selectedMatrixCell.likelihood
+    );
+  }, [enrichedRows, selectedMatrixCell]);
 
   // แถวผลรวม
   const totalsRow = useMemo(() => {
@@ -1086,6 +1096,16 @@ const ReportSummary9 = () => {
         </Alert>
       )}
 
+      <ReportSummary9Charts
+        enrichedRows={enrichedRows}
+        totalsRow={totalsRow}
+        isCompareResult={isCompareResult}
+        errorTypeName={errorTypeName || (selectedErrorType?.error_type_name ?? '')}
+        selectedMatrixCell={selectedMatrixCell}
+        onSelectMatrixCell={setSelectedMatrixCell}
+        isLoading={isLoading}
+      />
+
       <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
         <Stack direction="column" spacing={0.5}>
           <Typography variant="h6" sx={{ color: 'primary.main' }}>
@@ -1192,7 +1212,7 @@ const ReportSummary9 = () => {
                     <Typography variant="body2" component="span">กำลังโหลดข้อมูล...</Typography>
                   </TableCell>
                 </TableRow>
-              ) : _.isEmpty(enrichedRows) ? (
+              ) : _.isEmpty(displayedRows) ? (
                 <TableRow>
                   <TableCell colSpan={isCompareResult ? 29 : 16} align="center" sx={{ py: 4 }}>
                     <Typography variant="body2" color="text.secondary">
@@ -1202,7 +1222,7 @@ const ReportSummary9 = () => {
                 </TableRow>
               ) : (
                 <>
-                  {enrichedRows.map((r) => (
+                  {displayedRows.map((r) => (
                     <TableRow key={r.type_id} hover>
                       <TableCell>
                         <Typography variant="body2" sx={{ fontWeight: 500 }}>

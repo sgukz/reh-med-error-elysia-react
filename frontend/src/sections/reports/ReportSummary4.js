@@ -26,6 +26,7 @@ import { AdapterDateFnsTH, renderWeekendHighlightDay } from '../../utils/Adapter
 
 import Scrollbar from '../../components/scrollbar';
 import Iconify from '../../components/iconify';
+import ReportSummary4Charts from './ReportSummary4Charts';
 import { getDrugPairSummary } from '../../libs/MedError';
 import { verifyToken } from '../../libs/Auth';
 import { formatDateEN , formatDateRange} from '../../utils/formatTime';
@@ -192,6 +193,8 @@ const ReportSummary4 = () => {
           <Tab key={tab.value} value={tab.value} label={tab.label} />
         ))}
       </Tabs>
+
+      <ReportSummary4Charts rows={filteredRows} pairType={pairType} isLoading={isLoading} />
 
       <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
         <Stack direction="column">

@@ -46,20 +46,19 @@ export default function LoginPage() {
         <title> Login | Medication error </title>
       </Helmet>
 
-      <StyledRoot className="guk-bg-mesh-teal">
-        {/* Animated decorative blobs (โทน teal) */}
+      <StyledRoot className="guk-bg-login-clean">
+        {/* Subtle ambient orbs (โทน neutral slate + whisper teal) */}
         <Box aria-hidden="true" sx={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none' }}>
-          <Box className="guk-blob guk-blob-teal-1 guk-anim-blob" />
-          <Box className="guk-blob guk-blob-teal-2 guk-anim-blob" />
-          <Box className="guk-blob guk-blob-teal-3 guk-anim-blob" />
+          <Box className="guk-blob guk-login-orb-1 guk-anim-blob" />
+          <Box className="guk-blob guk-login-orb-2 guk-anim-blob" />
         </Box>
-        {/* Subtle grid overlay */}
-        <Box aria-hidden="true" className="guk-grid-overlay" />
+        {/* Subtle radial-faded grid overlay */}
+        <Box aria-hidden="true" className="guk-login-grid" />
 
         <Container maxWidth="sm">
           <StyledContent className="guk-anim-scale-in">
             <Box
-              className="guk-glass-strong"
+              className="guk-login-card"
               sx={{
                 position: 'relative',
                 overflow: 'hidden',

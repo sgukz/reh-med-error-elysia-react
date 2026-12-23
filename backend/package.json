@@ -1,6 +1,6 @@
 {
   "name": "api-med-error-node22-bun-elysia",
-  "version": "1.11.7",
+  "version": "1.12.0",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "bun run --watch src/index.ts",

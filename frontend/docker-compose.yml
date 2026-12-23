@@ -1,6 +1,6 @@
 services:
   rehMEDErrorApp:
-    image: sgukz/react-app-mederror:1.25.6
+    image: sgukz/react-app-mederror:1.26.0
     build:
       context: .
       dockerfile: Dockerfile

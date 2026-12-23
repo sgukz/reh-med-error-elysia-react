@@ -31,13 +31,23 @@ import { AdapterDateFnsTH, renderWeekendHighlightDay } from '../utils/AdapterDat
 
 
 // sections
-import { AppCurrentVisits, AppWidgetSummary } from '../sections/@dashboard/app';
+import {
+  AppCurrentVisits,
+  AppWidgetSummary,
+  AppYearlyErrorRibbon,
+  AppKpiPerformanceSection,
+} from '../sections/@dashboard/app';
 import Scrollbar from '../components/scrollbar';
+import Iconify from '../components/iconify';
 
 // Lib Auth
 import { verifyToken } from '../libs/Auth';
 // Lib MedError
-import { getSummaryFromMedError } from '../libs/MedError';
+import {
+  getSummaryFromMedError,
+  getDashboardYearlyTrends,
+  updateDashboardKpiTargets,
+} from '../libs/MedError';
 import { formatDateRange } from '../utils/formatTime';
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
@@ -129,6 +139,7 @@ const columns = [
 export default function DashboardAppPage() {
   const navigate = useNavigate();
   const [token, setToken] = useState(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const theme = useTheme();
 
   const currentFiscalYear = useMemo(() => getCurrentFiscalYearBE(), []);
@@ -138,6 +149,14 @@ export default function DashboardAppPage() {
   const [fiscalYear, setFiscalYear] = useState([String(currentFiscalYear)]);
   const [resultDashboard, setResultDashBoard] = useState([]);
   const [rowLabels, setRowLabels] = useState([]);
+
+  const [severityGroup, setSeverityGroup] = useState('ALL');
+  const [trendsLoading, setTrendsLoading] = useState(true);
+  const [yearlyTrends, setYearlyTrends] = useState({
+    ribbon: [],
+    kpi: null,
+    targets: [],
+  });
 
   const [firstDate, setFirstDate] = useState(initialFYRange.startDate);
   const [lastDate, setLastDate] = useState(initialFYRange.endDate);
@@ -258,16 +277,55 @@ export default function DashboardAppPage() {
     [theme]
   );
 
+  const loadYearlyTrends = useCallback(async (auth_token, sevGroup = 'ALL') => {
+    try {
+      setTrendsLoading(true);
+      const res = await getDashboardYearlyTrends(auth_token, { years: 7, severityGroup: sevGroup });
+      const data = res?.data || {};
+      if (data.statusCode === 200) {
+        setYearlyTrends({
+          ribbon: Array.isArray(data.ribbon) ? data.ribbon : [],
+          kpi: data.kpi || null,
+          targets: Array.isArray(data.targets) ? data.targets : [],
+        });
+      }
+    } catch {
+      setYearlyTrends({ ribbon: [], kpi: null, targets: [] });
+    } finally {
+      setTrendsLoading(false);
+    }
+  }, []);
+
+  const handleSeverityGroupChange = useCallback(
+    (nextGroup) => {
+      setSeverityGroup(nextGroup);
+      if (token) {
+        loadYearlyTrends(token, nextGroup);
+      }
+    },
+    [token, loadYearlyTrends]
+  );
+
+  const handleSaveKpiTargets = useCallback(
+    async (rows) => {
+      await updateDashboardKpiTargets(token, rows);
+      await loadYearlyTrends(token, severityGroup);
+    },
+    [token, severityGroup, loadYearlyTrends]
+  );
+
   useEffect(() => {
     let cancelled = false;
     async function checkVerifyToken() {
       try {
         const verify = await verifyToken(null);
         if (cancelled || !verify) return;
-        const { statusCode, access_token } = verify || {};
+        const { statusCode, access_token, profile } = verify || {};
         if (statusCode === 200 && access_token) {
           setToken(access_token);
+          setIsAdmin(Number(profile?.rule) === 9);
           loadDashboardResult(access_token, monthAndYearCurrent);
+          loadYearlyTrends(access_token, 'ALL');
         } else {
           navigate('/login', { replace: true });
         }
@@ -329,7 +387,7 @@ export default function DashboardAppPage() {
                   border: '1px solid rgba(153, 246, 228, 0.7)',
                 }}
               >
-                <Box component="span" sx={{ fontSize: 22 }}>📊</Box>
+                <Iconify icon="lucide:bar-chart-3" width={22} sx={{ color: '#0f766e' }} />
               </Box>
               <Box>
                 <Typography
@@ -559,6 +617,24 @@ export default function DashboardAppPage() {
               </TableContainer>
               </Scrollbar>
             </Card>
+          </Grid>
+
+          {/* Section 1: กราฟ Ribbon เปรียบเทียบประเภทความคลาดเคลื่อนทางยารายปี */}
+          <Grid item xs={12}>
+            <AppYearlyErrorRibbon ribbonData={yearlyTrends.ribbon} loading={trendsLoading} />
+          </Grid>
+
+          {/* Section 2: การ์ด KPI Performance รายประเภท (OPD / IPD) */}
+          <Grid item xs={12}>
+            <AppKpiPerformanceSection
+              kpiData={yearlyTrends.kpi}
+              targets={yearlyTrends.targets}
+              severityGroup={severityGroup}
+              onSeverityGroupChange={handleSeverityGroupChange}
+              isAdmin={isAdmin}
+              onSaveTargets={handleSaveKpiTargets}
+              loading={trendsLoading}
+            />
           </Grid>
         </Grid>
       </Container>

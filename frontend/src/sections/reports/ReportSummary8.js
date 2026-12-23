@@ -388,6 +388,30 @@ const ReportSummary8 = () => {
     return sorted.slice(start, start + rowsPerPage);
   }, [sorted, page, rowsPerPage]);
 
+  // Mini KPI Strip — คำนวณสดจากรายการหลัง filter/search (sorted)
+  const miniKpi = useMemo(() => {
+    const total = sorted.length;
+    let had = 0;
+    let severe = 0;
+    let nearMiss = 0;
+    sorted.forEach((r) => {
+      if (r?.error_alert === HAD_LABEL) had += 1;
+      const lvl = String(r?.error_level || '').toUpperCase();
+      if (['E', 'F', 'G', 'H', 'I'].includes(lvl)) severe += 1;
+      if (['A', 'B'].includes(lvl)) nearMiss += 1;
+    });
+    const pct = (n) => (total > 0 ? Math.round((n / total) * 1000) / 10 : 0);
+    return {
+      total,
+      had,
+      hadPct: pct(had),
+      severe,
+      severePct: pct(severe),
+      nearMiss,
+      nearMissPct: pct(nearMiss),
+    };
+  }, [sorted]);
+
   const handleSort = (key) => {
     if (orderBy === key) {
       setOrder(order === 'asc' ? 'desc' : 'asc');
@@ -734,6 +758,109 @@ const ReportSummary8 = () => {
           </LocalizationProvider>
         </Stack>
       </Box>
+
+      {/* ==================== Mini KPI Strip ==================== */}
+      <Grid container spacing={1.5} sx={{ mb: 2 }}>
+        <Grid item xs={6} sm={3}>
+          <Box
+            sx={{
+              p: 1.5,
+              borderRadius: '14px',
+              bgcolor: '#fff',
+              border: '1px solid rgba(153, 246, 228, 0.7)',
+              boxShadow: '0 2px 10px -4px rgba(15, 23, 42, 0.06)',
+            }}
+          >
+            <Stack direction="row" alignItems="center" justifyContent="space-between">
+              <Typography sx={{ fontSize: 12, color: '#64748b', fontWeight: 600 }}>
+                ยอดรวมที่กรองได้
+              </Typography>
+              <Iconify icon="lucide:file-text" width={16} sx={{ color: '#0d9488' }} />
+            </Stack>
+            <Typography sx={{ fontSize: 22, fontWeight: 800, color: '#0f172a', mt: 0.25 }}>
+              {miniKpi.total.toLocaleString()}
+              <Box component="span" sx={{ fontSize: 12, fontWeight: 500, color: '#64748b', ml: 0.75 }}>
+                รายการ
+              </Box>
+            </Typography>
+          </Box>
+        </Grid>
+
+        <Grid item xs={6} sm={3}>
+          <Box
+            sx={{
+              p: 1.5,
+              borderRadius: '14px',
+              bgcolor: '#fff',
+              border: '1px solid #fecaca',
+              boxShadow: '0 2px 10px -4px rgba(15, 23, 42, 0.06)',
+            }}
+          >
+            <Stack direction="row" alignItems="center" justifyContent="space-between">
+              <Typography sx={{ fontSize: 12, color: '#b91c1c', fontWeight: 600 }}>
+                กลุ่มยา HAD
+              </Typography>
+              <Iconify icon="lucide:alert-triangle" width={16} sx={{ color: '#dc2626' }} />
+            </Stack>
+            <Typography sx={{ fontSize: 22, fontWeight: 800, color: '#dc2626', mt: 0.25 }}>
+              {miniKpi.had.toLocaleString()}
+              <Box component="span" sx={{ fontSize: 12, fontWeight: 600, color: '#64748b', ml: 0.75 }}>
+                ({miniKpi.hadPct}%)
+              </Box>
+            </Typography>
+          </Box>
+        </Grid>
+
+        <Grid item xs={6} sm={3}>
+          <Box
+            sx={{
+              p: 1.5,
+              borderRadius: '14px',
+              bgcolor: '#fff',
+              border: '1px solid #fed7aa',
+              boxShadow: '0 2px 10px -4px rgba(15, 23, 42, 0.06)',
+            }}
+          >
+            <Stack direction="row" alignItems="center" justifyContent="space-between">
+              <Typography sx={{ fontSize: 12, color: '#c2410c', fontWeight: 600 }}>
+                ความรุนแรง E–I
+              </Typography>
+              <Iconify icon="lucide:shield-alert" width={16} sx={{ color: '#ea580c' }} />
+            </Stack>
+            <Typography sx={{ fontSize: 22, fontWeight: 800, color: '#ea580c', mt: 0.25 }}>
+              {miniKpi.severe.toLocaleString()}
+              <Box component="span" sx={{ fontSize: 12, fontWeight: 600, color: '#64748b', ml: 0.75 }}>
+                ({miniKpi.severePct}%)
+              </Box>
+            </Typography>
+          </Box>
+        </Grid>
+
+        <Grid item xs={6} sm={3}>
+          <Box
+            sx={{
+              p: 1.5,
+              borderRadius: '14px',
+              bgcolor: '#fff',
+              border: '1px solid #a7f3d0',
+              boxShadow: '0 2px 10px -4px rgba(15, 23, 42, 0.06)',
+            }}
+          >
+            <Stack direction="row" alignItems="center" justifyContent="space-between">
+              <Typography sx={{ fontSize: 12, color: '#047857', fontWeight: 600 }}>
+                Near-miss (A–B)
+              </Typography>
+              <Iconify icon="lucide:shield-check" width={16} sx={{ color: '#059669' }} />
+            </Stack>
+            <Typography sx={{ fontSize: 22, fontWeight: 800, color: '#059669', mt: 0.25 }}>
+              {miniKpi.nearMiss.toLocaleString()}
+              <Box component="span" sx={{ fontSize: 12, fontWeight: 600, color: '#64748b', ml: 0.75 }}>
+                ({miniKpi.nearMissPct}%)
+              </Box>
+            </Typography>
+          </Box>
+        </Grid>
+      </Grid>
 
       {/* ==================== Search bar + count ==================== */}
       <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1.5 }}>

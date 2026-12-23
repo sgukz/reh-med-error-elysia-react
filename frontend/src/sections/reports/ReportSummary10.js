@@ -26,7 +26,8 @@ import { styled } from '@mui/material/styles';
 
 import Iconify from '../../components/iconify';
 import Scrollbar from '../../components/scrollbar';
-import { getReportSummary10, saveStatVolume } from '../../libs/MedError';
+import ReportSummary10Charts from './ReportSummary10Charts';
+import { getReportSummary10, saveStatVolume, getDashboardYearlyTrends } from '../../libs/MedError';
 import { verifyToken } from '../../libs/Auth';
 
 // ============================================================================
@@ -131,6 +132,7 @@ const ReportSummary10 = () => {
   const [token, setToken] = useState(null);
   const [statVolume, setStatVolume] = useState([]); // 12 rows (ตค.-กย.)
   const [errorCounts, setErrorCounts] = useState([]);
+  const [kpiTargets, setKpiTargets] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState(null); // {type, msg}
@@ -235,6 +237,15 @@ const ReportSummary10 = () => {
         setToken(access_token);
         setIsAdmin(Number(profile.rule) === 9);
         loadAll(access_token, defaultFiscalYear);
+        getDashboardYearlyTrends(access_token, { years: 2, severityGroup: 'ALL' })
+          .then((res) => {
+            if (res?.data?.statusCode === 200 && Array.isArray(res.data.targets)) {
+              setKpiTargets(res.data.targets);
+            }
+          })
+          .catch(() => {
+            // ใช้ค่า default ใน ReportSummary10Charts
+          });
       } else {
         navigate('/login', { replace: true });
       }
@@ -654,6 +665,16 @@ const ReportSummary10 = () => {
           <Typography variant="body2">กำลังโหลดข้อมูล...</Typography>
         </Box>
       )}
+
+      {/* กราฟแนวโน้มรายเดือน 12 เดือน + เปรียบเทียบ 6 ประเภท */}
+      <ReportSummary10Charts
+        fiscalYear={fiscalYear}
+        months={months}
+        aggregates={aggregates}
+        getCellValue={getCellValue}
+        kpiTargets={kpiTargets}
+        isLoading={isLoading}
+      />
 
       {/* TABLE 0 */}
       <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mt: 2, mb: 1 }}>

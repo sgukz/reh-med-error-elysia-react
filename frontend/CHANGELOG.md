@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.26.0] - 2026-12-23
+
+### Added — Dashboard Yearly Ribbon & OPD/IPD KPI Performance
+- เพิ่ม **Section 1: กราฟ Ribbon เปรียบเทียบประเภทความคลาดเคลื่อนทางยารายปีงบประมาณ** (`AppYearlyErrorRibbon.js`) บนหน้า Dashboard (`/dashboard/app`) แสดงครบทั้ง 6 ประเภทของ REH เรียงอันดับ 1 อยู่บนสุดในแต่ละปี พร้อมเส้น Ribbon โค้งเชื่อมข้ามปี, Direct Label ด้านขวา, Interactive Hover Highlight + Tooltip รายละเอียด และกล่อง **Insight สรุปอัตโนมัติ** เทียบปีงบประมาณที่ครบปีล่าสุดกับปีก่อนหน้า
+- เพิ่ม **Section 2: การ์ด KPI Performance รายประเภท OPD / IPD** (`AppKpiPerformanceSection.js`) พร้อมแท็บสลับ OPD (6 การ์ด ต่อ 1,000 ใบสั่งยา) และ IPD (6 การ์ด ต่อ 1,000 วันนอน), ตัวกรองระดับความรุนแรง (`ทั้งหมด A–I`, `B–I`, `C–I`, `E–I`), กราฟ ApexCharts Combo (แท่งปริมาณงาน + เส้นอัตรา + เส้นประแดงเกณฑ์เป้าหมาย + Badge ผ่าน/ไม่ผ่าน) และการจัดการปีที่ยังไม่มีข้อมูลตัวหาร (`stat_volume`)
+- เพิ่ม Dialog **ตั้งค่าเป้าหมาย KPI** (`KpiTargetDialog.js`) สำหรับผู้ดูแลระบบ (`rule === 9`) แก้ไขเกณฑ์ `< X ต่อ 1,000` และหมายเหตุแยก OPD/IPD ได้จากหน้า Dashboard โดยตรง
+- เพิ่ม **กราฟแนวโน้มรายเดือน 12 เดือน (ต.ค.–ก.ย.)** ในหน้ารายงานสถิติใบสั่งยา/วันนอน (`ReportSummary10.js` + `ReportSummary10Charts.js`) — แท่งปริมาณงาน + เส้นอัตราต่อ 1,000 + เส้นประแดงเกณฑ์เป้าหมาย KPI (ดึงจาก `med_error_kpi_target`), แผงเปรียบเทียบอัตราเฉลี่ยทั้งปี 6 ประเภทแบบคลิกเจาะรายเดือนได้, สลับ OPD/IPD และ รวม/HAD/Non-HAD, พับ/กางกราฟได้ และดาวน์โหลดเป็น PNG/SVG ได้ทันที
+- เพิ่ม **Interactive Risk Matrix 5×5 Heatmap & Top 10 Subtypes Chart** ในรายงานแยกรายละเอียด Error (`ReportSummary9.js` + `ReportSummary9Charts.js`) — คลิกช่อง Risk Matrix เพื่อกรองตารางตามระดับ Impact × Likelihood ได้ทันที และแสดงกราฟเปรียบเทียบช่วง A vs B อัตโนมัติเมื่อเปิดโหมด Compare
+- เพิ่ม **Pareto Top 10 คู่ยา LASA Chart (80/20)** ในรายงานคู่ยาคลาดเคลื่อน (`ReportSummary4.js` + `ReportSummary4Charts.js`) พร้อม Mini KPI Strip แสดงจำนวนคู่ยาทั้งหมด ยอดรวม และสัดส่วน Top 10 คู่ยาแรก
+- เพิ่ม **Pareto Top 10 สาเหตุหลัก (80/20) & Stacked Bar แยก HAD/Non-HAD** ในรายงานวิเคราะห์สาเหตุ (`ReportSummary11.js` + `ReportSummary11Charts.js`) พร้อม Mini KPI Strip (รวม, HAD, Non-HAD, ความรุนแรง E–I) และปุ่มพับ/กาง + ดาวน์โหลด PNG/SVG ทุกกราฟ
+- เพิ่ม **Mini KPI Strip** คำนวณสดตามตัวกรองและคำค้นหาในรายงานความคลาดเคลื่อน (`ReportSummary8.js`) แสดงยอดรวมที่กรองได้, สัดส่วนกลุ่มยา HAD, สัดส่วนความรุนแรง E–I และสัดส่วน Near-miss (A–B)
+
+### Changed — Login Page Background UI
+- ปรับพื้นหลังหน้า Login (`LoginPage.js` และ `effects.css`) จากโทนเขียว-เหลืองสด เป็นโทนสีกลางสุภาพแบบองค์กรการแพทย์ (`guk-bg-login-clean` โทน slate-white `#f8fafc` + แสง ambient อ่อน ๆ + radial-faded grid `guk-login-grid`) และปรับการ์ดล็อกอินเป็น `guk-login-card` สีขาวคมชัดโดยไม่กระทบหน้า Dashboard อื่น ๆ
+
+### Security
+- OWASP A01:2021 (Access Control) — แสดงปุ่มและ Dialog ตั้งค่าเป้าหมาย KPI เฉพาะผู้ใช้ที่มีสิทธิ์ Admin (`rule === 9`) โดยมีการตรวจสิทธิ์ซ้ำฝั่ง backend ทุกครั้ง
+- OWASP A03:2021 (XSS) — React JSX auto-escape ทุกข้อความและหมายเหตุ KPI และใช้ตัวเลขที่ผ่านการแปลงชนิดแล้วเท่านั้นใน Tooltip
+- OWASP A08:2021 (Input Validation) — ตรวจสอบค่า `target_rate` (`0.01–1000`) และความยาว `note` (`<= 255` ตัวอักษร) ฝั่ง client ก่อนส่งให้ backend ตรวจสอบซ้ำ
+
 ## [1.25.6] - 2026-10-01
 
 ### Added — Department Group Multi-Select Filter (UI & Export)
